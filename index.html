@@ -204,6 +204,7 @@ function card(it){
   if(it.also&&!pk){const a=document.createElement("div");a.className="msg";a.style.textAlign="left";a.style.margin="4px 0 0";a.textContent="Aussi sur la liste de "+LN[it.also];d.querySelector(".txt").appendChild(a)}
   if(pk){const r=document.createElement("div");r.className="res";r.textContent="🎁 Déjà réservé";d.querySelector(".txt").appendChild(r)}
   if(edit)d.querySelector(".ed").onclick=e=>{e.stopPropagation();openEd(it)};
+  if(KIDV){let S={};const ld=()=>{try{return JSON.parse(localStorage.getItem("lilouStars")||"{}")}catch(x){return {}}};S=ld();const k=pkey(it);const sb=document.createElement("button");sb.textContent=S[k]?"⭐":"☆";sb.setAttribute("aria-label","Mon préféré");sb.style.cssText="position:absolute;top:4px;right:6px;border:0;background:none;font-size:26px;cursor:pointer;padding:4px;line-height:1";d.style.position="relative";if(S[k])d.style.boxShadow="0 0 0 2px #f5b301";sb.onclick=e=>{e.stopPropagation();S=ld();if(S[k])delete S[k];else S[k]=1;try{localStorage.setItem("lilouStars",JSON.stringify(S))}catch(x){}sb.textContent=S[k]?"⭐":"☆";d.style.boxShadow=S[k]?"0 0 0 2px #f5b301":""};d.appendChild(sb)}
   d.onclick=()=>{if(KIDV){if(it.u&&/^https:/.test(it.u))window.open(it.u,"_blank","noopener");return}openSheet(it)};
   return d;
 }
