@@ -177,6 +177,7 @@ const base=DATA.flatMap((l,li)=>l.map((it,i)=>({id:li+"-"+i,list:"m",n:it.n,s:it
 base.forEach(b=>{if(b.list==="m"&&PAPA.some(x=>x.k===b.id))b.also="p"});
 const LN={m:"Maman",p:"Papa"};
 let cur=(location.hash==="#papa"||(()=>{try{return localStorage.getItem("lilouList")==="p"}catch(e){return false}})()&&location.hash!=="#maman")?"p":"m";
+const KIDV=/[?&]enfant\b/.test(location.search);if(KIDV){const s=document.createElement("style");s.textContent="#lk,#c2,.prog,.res,.st:has(.g){display:none!important}";document.head.appendChild(s)}
 const pkey=it=>it.key||it.id;
 let db=null,owner=false,edit=false,canW=null,ov={},picks={},extras=[],lockH=null,editing=null,newImg=undefined,sync=false;
 function merged(allL){
@@ -203,7 +204,7 @@ function card(it){
   if(it.also&&!pk){const a=document.createElement("div");a.className="msg";a.style.textAlign="left";a.style.margin="4px 0 0";a.textContent="Aussi sur la liste de "+LN[it.also];d.querySelector(".txt").appendChild(a)}
   if(pk){const r=document.createElement("div");r.className="res";r.textContent="🎁 Déjà réservé";d.querySelector(".txt").appendChild(r)}
   if(edit)d.querySelector(".ed").onclick=e=>{e.stopPropagation();openEd(it)};
-  d.onclick=()=>openSheet(it);
+  d.onclick=()=>{if(KIDV){if(it.u&&/^https:/.test(it.u))window.open(it.u,"_blank","noopener");return}openSheet(it)};
   return d;
 }
 function render(){
@@ -372,7 +373,7 @@ let FBA=null;
   const slow=setTimeout(()=>{$("info").insertAdjacentHTML("afterbegin",'<p class="msg">Synchronisation lente… les réservations peuvent ne pas être à jour.</p>')},10000);
   const ok=()=>{if(!sync){sync=true;clearTimeout(slow);const m=$("info").querySelector(".msg:not(.warn)");if(m)m.remove()}};
   db.collection("items").onSnapshot(x=>{ov={};x.docs.forEach(d=>ov[d.id]=d.data());ok();render()},fail);
-  db.collection("picks").onSnapshot(x=>{picks={};x.docs.forEach(d=>picks[d.id]=d.data());ok();render()},fail);
+  db.collection("picks").onSnapshot(x=>{picks={};if(!KIDV)x.docs.forEach(d=>{if(d.id.indexOf("__")<0)picks[d.id]=d.data()});ok();render()},fail);
   db.collection("extras").onSnapshot(x=>{extras=x.docs.map(d=>Object.assign({id:d.id},d.data())).sort((p,q)=>(p.at||0)-(q.at||0));render()},fail);
   db.collection("cfg").onSnapshot(x=>{lockH=null;let bn=null;x.docs.forEach(d=>{if(d.id==="lock")lockH=d.data().h;if(d.id==="banner")bn=d.data().u});setBanner(bn);render()},fail);
 })();
