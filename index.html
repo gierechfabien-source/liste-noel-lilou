@@ -178,6 +178,7 @@ base.forEach(b=>{if(b.list==="m"&&PAPA.some(x=>x.k===b.id))b.also="p"});
 const LN={m:"Maman",p:"Papa"};
 let cur=(location.hash==="#papa"||(()=>{try{return localStorage.getItem("lilouList")==="p"}catch(e){return false}})()&&location.hash!=="#maman")?"p":"m";
 const KIDV=/[?&]enfant\b/.test(location.search);if(KIDV){const s=document.createElement("style");s.textContent="#lk,#c2,.prog,.res,.st:has(.g){display:none!important}";document.head.appendChild(s)}
+let STARS={};
 const pkey=it=>it.key||it.id;
 let db=null,owner=false,edit=false,canW=null,ov={},picks={},extras=[],lockH=null,editing=null,newImg=undefined,sync=false;
 function merged(allL){
@@ -204,7 +205,8 @@ function card(it){
   if(it.also&&!pk){const a=document.createElement("div");a.className="msg";a.style.textAlign="left";a.style.margin="4px 0 0";a.textContent="Aussi sur la liste de "+LN[it.also];d.querySelector(".txt").appendChild(a)}
   if(pk){const r=document.createElement("div");r.className="res";r.textContent="🎁 Déjà réservé";d.querySelector(".txt").appendChild(r)}
   if(edit)d.querySelector(".ed").onclick=e=>{e.stopPropagation();openEd(it)};
-  if(KIDV){let S={};const ld=()=>{try{return JSON.parse(localStorage.getItem("lilouStars")||"{}")}catch(x){return {}}};S=ld();const k=pkey(it);const sb=document.createElement("button");sb.textContent=S[k]?"⭐":"☆";sb.setAttribute("aria-label","Mon préféré");sb.style.cssText="position:absolute;top:4px;right:6px;border:0;background:none;font-size:26px;cursor:pointer;padding:4px;line-height:1";d.style.position="relative";if(S[k])d.style.boxShadow="0 0 0 2px #f5b301";sb.onclick=e=>{e.stopPropagation();S=ld();if(S[k])delete S[k];else S[k]=1;try{localStorage.setItem("lilouStars",JSON.stringify(S))}catch(x){}sb.textContent=S[k]?"⭐":"☆";d.style.boxShadow=S[k]?"0 0 0 2px #f5b301":""};d.appendChild(sb)}
+  if(KIDV){let S={};const ld=()=>{try{return JSON.parse(localStorage.getItem("lilouStars")||"{}")}catch(x){return {}}};S=ld();const k=pkey(it);const sb=document.createElement("button");sb.textContent=S[k]?"⭐":"☆";sb.setAttribute("aria-label","Mon préféré");sb.style.cssText="position:absolute;top:4px;right:6px;border:0;background:none;font-size:26px;cursor:pointer;padding:4px;line-height:1";d.style.position="relative";if(S[k])d.style.boxShadow="0 0 0 2px #f5b301";sb.onclick=e=>{e.stopPropagation();S=ld();if(S[k])delete S[k];else S[k]=1;try{localStorage.setItem("lilouStars",JSON.stringify(S))}catch(x){}sb.textContent=S[k]?"⭐":"☆";d.style.boxShadow=S[k]?"0 0 0 2px #f5b301":"";try{if(db){if(S[k])db.doc("stars/"+k).set({k:k,at:Date.now()});else db.doc("stars/"+k).delete()}}catch(x){}};d.appendChild(sb)}
+  if(!KIDV&&edit&&STARS[pkey(it)]){const nm=d.querySelector(".name");if(nm)nm.textContent="⭐ "+it.n}
   d.onclick=()=>{if(KIDV){if(it.u&&/^https:/.test(it.u))window.open(it.u,"_blank","noopener");return}openSheet(it)};
   return d;
 }
@@ -375,6 +377,7 @@ let FBA=null;
   const ok=()=>{if(!sync){sync=true;clearTimeout(slow);const m=$("info").querySelector(".msg:not(.warn)");if(m)m.remove()}};
   db.collection("items").onSnapshot(x=>{ov={};x.docs.forEach(d=>ov[d.id]=d.data());ok();render()},fail);
   db.collection("picks").onSnapshot(x=>{picks={};if(!KIDV)x.docs.forEach(d=>{if(d.id.indexOf("__")<0)picks[d.id]=d.data()});ok();render()},fail);
+  db.collection("stars").onSnapshot(x=>{STARS={};x.docs.forEach(d=>{STARS[d.id]=1});render()},()=>{});
   db.collection("extras").onSnapshot(x=>{extras=x.docs.map(d=>Object.assign({id:d.id},d.data())).sort((p,q)=>(p.at||0)-(q.at||0));render()},fail);
   db.collection("cfg").onSnapshot(x=>{lockH=null;let bn=null;x.docs.forEach(d=>{if(d.id==="lock")lockH=d.data().h;if(d.id==="banner")bn=d.data().u});setBanner(bn);render()},fail);
 })();
